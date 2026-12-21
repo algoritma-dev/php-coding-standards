@@ -31,6 +31,7 @@ $autoloadPathProvider = new AutoloadPathProvider();
 
 $finder = new Finder();
 $finder->in($autoloadPathProvider->getPaths());
+$finder->notPath('#(^|/)Fixtures/#');
 $config->setFinder($finder);
 
 return $config;
