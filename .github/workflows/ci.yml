@@ -31,8 +31,7 @@ jobs:
       - name: Install StructArmed (PHP >= 8.2 only)
         if: matrix.php-version != '8.1'
         run: |
-          composer config --unset platform.php
-          composer require --dev boundwize/structarmed:^0.24 --no-interaction --no-progress -W
+          composer require --dev boundwize/structarmed:^0.24 --ignore-platform-req=php --no-interaction --no-progress -W
 
       - name: Run Rector
         run: vendor/bin/rector process --dry-run
