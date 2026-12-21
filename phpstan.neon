@@ -7,5 +7,10 @@ parameters:
     paths:
         - src/
         - tests/
+    excludePaths:
+        # boundwize/structarmed is optional (PHP >= 8.2); the phpstan8.2+ configs analyse it
+        - src/StructArmed
+        - tests/StructArmed
+        - tests/*/Fixtures/*
     errorFormat: ticketswap
     editorUrl: "phpstorm://open?file=%%file%%&line=%%line%%"

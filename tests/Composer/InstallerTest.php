@@ -8,6 +8,7 @@ use Algoritma\CodingStandards\Composer\Installer;
 use Algoritma\CodingStandards\PhpCsFixer\Writer\PhpCsConfigWriterInterface;
 use Algoritma\CodingStandards\Phpstan\Writer\PhpstanConfigWriterInterface;
 use Algoritma\CodingStandards\Rector\Writer\RectorConfigWriterInterface;
+use Algoritma\CodingStandards\StructArmed\Writer\StructArmedConfigWriterInterface;
 use Algoritma\CodingStandardsTest\Framework\AbstractTestCase;
 use Algoritma\CodingStandardsTest\Util;
 use Composer\IO\IOInterface;
@@ -346,6 +347,123 @@ class InstallerTest extends AbstractTestCase
             rectorWriter: $writer->reveal(),
         );
         $installer->createRectorConfig();
+    }
+
+    public function testCheckUpgradeCreatesMissingStructArmedConfig(): void
+    {
+        $io = $this->prophesize(IOInterface::class);
+        $io->isInteractive()->willReturn(true);
+        $io->write(Argument::cetera())->willReturn(null);
+        $io->askConfirmation(Argument::cetera())->willReturn(false);
+
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile($this->projectRoot . '/structarmed.php')->shouldBeCalledOnce();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->checkUpgrade(new Package('dummy', '0.1.0', '0.1.0'), new Package('dummy', '0.1.1', '0.1.1'));
+    }
+
+    public function testCreateStructArmedConfigWithExistingDistFile(): void
+    {
+        touch($this->projectRoot . '/structarmed.dist.php');
+
+        $io = $this->prophesize(IOInterface::class);
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile(Argument::cetera())->shouldNotBeCalled();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->createStructArmedConfig();
+    }
+
+    public function testCreateStructArmedConfigWhenAvailable(): void
+    {
+        $io = $this->prophesize(IOInterface::class);
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile($this->projectRoot . '/structarmed.php')->shouldBeCalled();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->createStructArmedConfig();
+    }
+
+    public function testCreateStructArmedConfigIsSkippedWhenNotAvailable(): void
+    {
+        $io = $this->prophesize(IOInterface::class);
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile(Argument::cetera())->shouldNotBeCalled();
+        $io->write(Argument::containingString('composer require --dev boundwize/structarmed'))->shouldBeCalled();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => false,
+        );
+        $installer->createStructArmedConfig();
+    }
+
+    public function testCreateStructArmedConfigWithAlreadyExistingFile(): void
+    {
+        touch($this->projectRoot . '/structarmed.php');
+
+        $io = $this->prophesize(IOInterface::class);
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile(Argument::cetera())->shouldNotBeCalled();
+        $io->write(Argument::any())->shouldBeCalled();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->createStructArmedConfig();
+    }
+
+    public function testStructArmedScriptIsAddedOnlyWhenAvailable(): void
+    {
+        foreach ([true, false] as $available) {
+            file_put_contents($this->composerFilePath, Util::getComposerContent());
+            $io = $this->prophesize(IOInterface::class);
+            $io->write(Argument::cetera())->willReturn(null);
+            $io->askConfirmation(Argument::cetera())->willReturn(true);
+
+            $installer = new Installer(
+                $io->reveal(),
+                $this->projectRoot,
+                $this->composerFilePath,
+                $this->prophesize(PhpCsConfigWriterInterface::class)->reveal(),
+                $this->prophesize(PhpstanConfigWriterInterface::class)->reveal(),
+                $this->prophesize(PhpstanConfigWriterInterface::class)->reveal(),
+                $this->prophesize(RectorConfigWriterInterface::class)->reveal(),
+                $this->prophesize(StructArmedConfigWriterInterface::class)->reveal(),
+                static fn (): bool => $available,
+            );
+            $installer->installCommands();
+
+            /** @var array{scripts?: array<string, string>} $composer */
+            $composer = json_decode((string) file_get_contents($this->composerFilePath), true);
+            self::assertSame($available, isset($composer['scripts']['structarmed']));
+        }
     }
 
     public function testRequestCreatePhpCsFixerConfig(): void

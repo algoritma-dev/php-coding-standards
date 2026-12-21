@@ -117,6 +117,55 @@ Options:
       --no-dev                   Do not include autoload-dev directories
 ```
 
+## StructArmed (experimental)
+
+[StructArmed](https://boundwize.github.io/structarmed/) checks the architecture of your code: which layer may use which, coding style (PSR-4, PER, YAGNI, CODEQUALITY, STABILITY, SOLID, KISS) and **in which namespace each kind of class must live** (controllers, entities, observers, ...).
+
+It needs PHP >= 8.2 and is optional:
+
+```
+$ composer require --dev boundwize/structarmed
+$ composer algoritma-structarmed-create-config
+$ vendor/bin/structarmed analyse
+```
+
+The installer does the same when StructArmed is already installed, and adds the `structarmed` script to your `composer.json`. The command writes `structarmed.php` with the preset of the platform it detects from the installed packages (an existing file is never overwritten):
+
+| Platform | Preset | Detected from |
+|----------|--------|---------------|
+| OroCommerce | `OroCommercePreset` | `oro/commerce` |
+| Akeneo | `AkeneoPreset` | `akeneo/pim-community-dev` |
+| Shopware | `ShopwarePreset` | `shopware/core` |
+| Magento | `MagentoPreset` | `magento/framework` or `bin/magento` |
+| Laravel | `LaravelPreset` | `laravel/framework` |
+| Symfony | `SymfonyPreset` | `symfony/framework-bundle` |
+| other | `GenericPreset` (shared presets only) | |
+
+**The presets are experimental**: the component tables are drafts based on each platform's conventions and are not validated on real projects yet. Report false positives, and switch off what does not fit.
+
+Customize `structarmed.php` in your project:
+
+```php
+use Algoritma\CodingStandards\StructArmed\Component;
+use Algoritma\CodingStandards\StructArmed\Preset\SymfonyPreset;
+use Boundwize\StructArmed\Architecture;
+use Boundwize\StructArmed\Preset\Presets\SolidPreset;
+use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
+
+return Architecture::define()
+    ->withPreset(new SymfonyPreset(
+        // add a component, or replace a platform one with the same name
+        components: [Component::byAncestor('Voter', [VoterInterface::class], '/\\\\Security\\\\Voter\\\\/')],
+        // analysed in addition to the platform and Composer autoload paths
+        sourcePaths: ['lib/'],
+    ))
+    ->skipRule(SymfonyPreset::REPOSITORY_MUST_RESIDE_IN_NAMESPACE) // every component rule has a constant
+    ->skipRule(SolidPreset::CLASS_MUST_BE_FINAL)                  // so do the shared presets' rules
+    ->skip(['src/Legacy/']);
+```
+
+A component is recognized by name (`Component::byName`, a regex on the fully qualified class name), by ancestor class or interface (`byAncestor`) or by attribute (`byAttribute`), and must live in a namespace matching the given regex.
+
 ## Main Dependencies
 
 This project relies on the following tools to enforce coding standards:

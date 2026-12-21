@@ -53,6 +53,9 @@
         "phpspec/prophecy-phpunit": "^v2.3",
         "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0"
     },
+    "suggest": {
+        "boundwize/structarmed": "^0.24 (PHP >= 8.2): architecture checks through the generated structarmed.php"
+    },
     "scripts": {
         "cs-check": "php-cs-fixer fix --dry-run --diff --allow-risky yes",
         "cs-fix": "php-cs-fixer fix --diff --allow-risky yes",

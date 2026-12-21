@@ -11,6 +11,8 @@ use Algoritma\CodingStandards\Phpstan\Writer\PhpstanConfigWriter;
 use Algoritma\CodingStandards\Phpstan\Writer\PhpstanConfigWriterInterface;
 use Algoritma\CodingStandards\Rector\Writer\RectorConfigWriter;
 use Algoritma\CodingStandards\Rector\Writer\RectorConfigWriterInterface;
+use Algoritma\CodingStandards\StructArmed\Writer\StructArmedConfigWriter;
+use Algoritma\CodingStandards\StructArmed\Writer\StructArmedConfigWriterInterface;
 use Composer\Factory;
 use Composer\InstalledVersions;
 use Composer\IO\IOInterface;
@@ -31,6 +33,11 @@ class Installer
     private JsonFile $composerJson;
 
     /**
+     * @var callable(): bool
+     */
+    private $structArmedAvailable;
+
+    /**
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
      */
@@ -41,8 +48,14 @@ class Installer
         private readonly PhpCsConfigWriterInterface $phpCsWriter = new PhpCsConfigFixerWriter(),
         private readonly PhpstanConfigWriterInterface $phpstanWriter = new PhpstanConfigWriter(),
         private readonly PhpstanConfigWriterInterface $phpstanAlgoritmaWriter = new PhpstanAlgoritmaConfigWriter(),
-        private readonly RectorConfigWriterInterface $rectorWriter = new RectorConfigWriter()
+        private readonly RectorConfigWriterInterface $rectorWriter = new RectorConfigWriter(),
+        private readonly StructArmedConfigWriterInterface $structArmedWriter = new StructArmedConfigWriter(),
+        ?callable $structArmedAvailable = null
     ) {
+        $this->structArmedAvailable = $structArmedAvailable ?? static fn (): bool => \PHP_VERSION_ID >= 80200
+            && class_exists(InstalledVersions::class)
+            && InstalledVersions::isInstalled('boundwize/structarmed');
+
         $composerFile = $composerPath ?? Factory::getComposerFile();
         $projectRootPath = $projectRoot ?: realpath(\dirname($composerFile));
 
@@ -66,6 +79,7 @@ class Installer
         $this->createPhpstanConfig();
         $this->createPhpstanAlgoritmaConfig();
         $this->createRectorConfig();
+        $this->createStructArmedConfig();
         $this->suggestPhpstanExtensions();
         $this->requestAddComposerScripts();
         $this->composerJson->write($this->composerDefinition);
@@ -117,6 +131,11 @@ class Installer
         }
 
         $this->phpstanAlgoritmaWriter->writeConfigFile($this->projectRoot . '/phpstan-algoritma-config.php');
+
+        if ($this->isStructArmedAvailable()) {
+            $this->createStructArmedConfig();
+        }
+
         $this->requestAddComposerScripts();
         $this->composerJson->write($this->composerDefinition);
     }
@@ -168,6 +187,26 @@ class Installer
         $this->rectorWriter->writeConfigFile($this->projectRoot . '/rector.php');
     }
 
+    public function createStructArmedConfig(): void
+    {
+        if (! $this->isStructArmedAvailable()) {
+            $this->io->write("\n  <comment>Skipping... StructArmed is not installed (it needs PHP >= 8.2).</comment>\n  <info>Install it with: composer require --dev boundwize/structarmed</info>");
+
+            return;
+        }
+
+        $destPath = $this->projectRoot . '/structarmed.php';
+
+        if (is_file($destPath) || is_file($this->projectRoot . '/structarmed.dist.php')) {
+            $this->io->write("\n  <comment>Skipping... StructArmed config file already exists.</comment>");
+            $this->io->write('  <info>Delete structarmed.php if you want to install it.</info>');
+
+            return;
+        }
+
+        $this->structArmedWriter->writeConfigFile($destPath);
+    }
+
     /**
      * Suggest PHPStan extensions to install based on detected packages.
      *
@@ -214,6 +253,10 @@ class Installer
             'rector-fix' => 'rector process',
             'phpstan' => 'phpstan analyze --memory-limit=-1',
         ];
+
+        if ($this->isStructArmedAvailable()) {
+            $scripts['structarmed'] = 'structarmed analyse';
+        }
 
         if (class_exists(InstalledVersions::class) && InstalledVersions::isInstalled('oro/commerce')) {
             if (! InstalledVersions::isInstalled('oro/upgrade-toolkit')) {
@@ -279,6 +322,11 @@ class Installer
         $scripts[$composerCommand] = $command;
 
         $this->composerDefinition['scripts'] = $scripts;
+    }
+
+    private function isStructArmedAvailable(): bool
+    {
+        return ($this->structArmedAvailable)();
     }
 
     private function isBcBreak(PackageInterface $currentPackage, PackageInterface $targetPackage): bool

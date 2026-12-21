@@ -7,5 +7,7 @@ parameters:
     paths:
         - src/
         - tests/
+    excludePaths:
+        - tests/*/Fixtures/*
     errorFormat: ticketswap
     editorUrl: "phpstorm://open?file=%%file%%&line=%%line%%"
