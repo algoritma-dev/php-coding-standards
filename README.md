@@ -150,6 +150,7 @@ use Algoritma\CodingStandards\StructArmed\Component;
 use Algoritma\CodingStandards\StructArmed\Preset\SymfonyPreset;
 use Boundwize\StructArmed\Architecture;
 use Boundwize\StructArmed\Preset\Presets\SolidPreset;
+use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 return Architecture::define()
     ->withPreset(new SymfonyPreset(
@@ -163,7 +164,7 @@ return Architecture::define()
     ->skip(['src/Legacy/']);
 ```
 
-A component is recognized by name (`Component::byName`, a regex on the class name), by ancestor class or interface (`byAncestor`) or by attribute (`byAttribute`), and must live in a namespace matching the given regex.
+A component is recognized by name (`Component::byName`, a regex on the fully qualified class name), by ancestor class or interface (`byAncestor`) or by attribute (`byAttribute`), and must live in a namespace matching the given regex.
 
 ## Main Dependencies
 

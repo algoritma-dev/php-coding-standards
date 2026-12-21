@@ -6,9 +6,12 @@ namespace Algoritma\CodingStandardsTest\StructArmed\Writer;
 
 use Algoritma\CodingStandards\StructArmed\Detector\PlatformDetector;
 use Algoritma\CodingStandards\StructArmed\Writer\StructArmedConfigWriter;
+use Boundwize\StructArmed\Preset\PresetInterface;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class StructArmedConfigWriterTest extends TestCase
 {

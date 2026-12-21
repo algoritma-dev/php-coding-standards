@@ -349,6 +349,44 @@ class InstallerTest extends AbstractTestCase
         $installer->createRectorConfig();
     }
 
+    public function testCheckUpgradeCreatesMissingStructArmedConfig(): void
+    {
+        $io = $this->prophesize(IOInterface::class);
+        $io->isInteractive()->willReturn(true);
+        $io->write(Argument::cetera())->willReturn(null);
+        $io->askConfirmation(Argument::cetera())->willReturn(false);
+
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile($this->projectRoot . '/structarmed.php')->shouldBeCalledOnce();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->checkUpgrade(new Package('dummy', '0.1.0', '0.1.0'), new Package('dummy', '0.1.1', '0.1.1'));
+    }
+
+    public function testCreateStructArmedConfigWithExistingDistFile(): void
+    {
+        touch($this->projectRoot . '/structarmed.dist.php');
+
+        $io = $this->prophesize(IOInterface::class);
+        $writer = $this->prophesize(StructArmedConfigWriterInterface::class);
+        $writer->writeConfigFile(Argument::cetera())->shouldNotBeCalled();
+
+        $installer = new Installer(
+            $io->reveal(),
+            $this->projectRoot,
+            $this->composerFilePath,
+            structArmedWriter: $writer->reveal(),
+            structArmedAvailable: static fn (): bool => true,
+        );
+        $installer->createStructArmedConfig();
+    }
+
     public function testCreateStructArmedConfigWhenAvailable(): void
     {
         $io = $this->prophesize(IOInterface::class);

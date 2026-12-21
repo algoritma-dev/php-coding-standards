@@ -12,15 +12,18 @@ use Algoritma\CodingStandards\StructArmed\Preset\OroCommercePreset;
 use Algoritma\CodingStandards\StructArmed\Preset\ShopwarePreset;
 use Boundwize\StructArmed\Analyser\ClassNode;
 use Boundwize\StructArmed\Architecture;
+use Boundwize\StructArmed\Preset\PresetInterface;
 use Boundwize\StructArmed\Preset\Presets\SolidPreset;
 use Boundwize\StructArmed\Rule\RuleInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Same contract as SymfonyPresetTest for the other platforms; the component tables are experimental drafts.
  */
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class PlatformPresetsTest extends TestCase
 {

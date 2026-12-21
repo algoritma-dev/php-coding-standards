@@ -53,6 +53,12 @@ class CreateStructArmedConfigCommand extends BaseCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (is_file('structarmed.php')) {
+            $output->writeln('<comment>structarmed.php already exists: left unchanged.</comment>');
+
+            return 0;
+        }
+
         $this->getConfigWriter()->writeConfigFile('structarmed.php', (bool) $input->getOption('no-dev'));
 
         $output->writeln('<success>StructArmed config file created.</success>');

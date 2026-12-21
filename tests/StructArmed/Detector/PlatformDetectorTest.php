@@ -12,10 +12,13 @@ use Algoritma\CodingStandards\StructArmed\Preset\MagentoPreset;
 use Algoritma\CodingStandards\StructArmed\Preset\OroCommercePreset;
 use Algoritma\CodingStandards\StructArmed\Preset\ShopwarePreset;
 use Algoritma\CodingStandards\StructArmed\Preset\SymfonyPreset;
+use Boundwize\StructArmed\Preset\PresetInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class PlatformDetectorTest extends TestCase
 {

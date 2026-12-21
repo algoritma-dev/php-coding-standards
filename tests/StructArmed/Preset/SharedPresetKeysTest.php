@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Algoritma\CodingStandardsTest\StructArmed\Preset;
 
+use Boundwize\StructArmed\Preset\PresetInterface;
 use Boundwize\StructArmed\Preset\Presets\CodeQualityPreset;
 use Boundwize\StructArmed\Preset\Presets\KissPreset;
 use Boundwize\StructArmed\Preset\Presets\PerPreset;
@@ -12,6 +13,7 @@ use Boundwize\StructArmed\Preset\Presets\SolidPreset;
 use Boundwize\StructArmed\Preset\Presets\StabilityPreset;
 use Boundwize\StructArmed\Preset\Presets\YagniPreset;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
@@ -19,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * Documents the rule keys of the shared presets that projects are told to skip or replace, and fails when a
  * StructArmed release removes or renames one.
  */
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class SharedPresetKeysTest extends TestCase
 {

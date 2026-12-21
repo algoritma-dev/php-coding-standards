@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Algoritma\CodingStandardsTest\StructArmed;
 
 use Algoritma\CodingStandards\StructArmed\Component;
+use Boundwize\StructArmed\Preset\PresetInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class ComponentTest extends TestCase
 {

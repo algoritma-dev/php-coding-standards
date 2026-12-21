@@ -8,11 +8,14 @@ use Algoritma\CodingStandards\StructArmed\Preset\SymfonyPreset;
 use Boundwize\StructArmed\Analyser\Analyser;
 use Boundwize\StructArmed\Analyser\AnalyserOptions;
 use Boundwize\StructArmed\Architecture;
+use Boundwize\StructArmed\Preset\PresetInterface;
 use Boundwize\StructArmed\Preset\Presets\SolidPreset;
 use Boundwize\StructArmed\Rule\RuleViolation;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class SymfonyPresetTest extends TestCase
 {

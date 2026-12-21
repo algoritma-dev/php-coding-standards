@@ -7,9 +7,12 @@ namespace Algoritma\CodingStandardsTest\StructArmed\Rule;
 use Algoritma\CodingStandards\StructArmed\Component;
 use Algoritma\CodingStandards\StructArmed\Rule\MustResideInRule;
 use Boundwize\StructArmed\Analyser\ClassNode;
+use Boundwize\StructArmed\Preset\PresetInterface;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class MustResideInRuleTest extends TestCase
 {

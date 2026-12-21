@@ -131,6 +131,11 @@ class Installer
         }
 
         $this->phpstanAlgoritmaWriter->writeConfigFile($this->projectRoot . '/phpstan-algoritma-config.php');
+
+        if ($this->isStructArmedAvailable()) {
+            $this->createStructArmedConfig();
+        }
+
         $this->requestAddComposerScripts();
         $this->composerJson->write($this->composerDefinition);
     }
@@ -192,7 +197,7 @@ class Installer
 
         $destPath = $this->projectRoot . '/structarmed.php';
 
-        if (is_file($destPath)) {
+        if (is_file($destPath) || is_file($this->projectRoot . '/structarmed.dist.php')) {
             $this->io->write("\n  <comment>Skipping... StructArmed config file already exists.</comment>");
             $this->io->write('  <info>Delete structarmed.php if you want to install it.</info>');
 

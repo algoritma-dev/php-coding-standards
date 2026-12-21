@@ -9,13 +9,16 @@ use Algoritma\CodingStandards\StructArmed\Preset\AbstractPlatformPreset;
 use Algoritma\CodingStandards\StructArmed\Preset\GenericPreset;
 use Boundwize\StructArmed\Analyser\ClassNode;
 use Boundwize\StructArmed\Architecture;
+use Boundwize\StructArmed\Preset\PresetInterface;
 use Boundwize\StructArmed\Preset\Presets\KissPreset;
 use Boundwize\StructArmed\Preset\Presets\Psr4Preset;
 use Boundwize\StructArmed\Preset\Presets\SolidPreset;
 use Boundwize\StructArmed\Rule\RuleInterface;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 
+#[RequiresMethod(PresetInterface::class, 'apply')]
 #[RequiresPhp('>=8.2')]
 final class PlatformPresetTest extends TestCase
 {
