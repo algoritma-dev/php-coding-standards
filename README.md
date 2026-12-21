@@ -14,23 +14,28 @@ $ composer require --dev algoritma/php-coding-standards
 
 When you install it, a plugin will ask you some questions to setup your project automatically.
 
-The installer will add the `.php-cs-fixer.dist.php`, `rector.php`, and `phpstan.neon` files in your project root directory. You can then edit them manually if you need to make any changes.
+The installer will add the `.php-cs-fixer.dist.php`, `rector.php`, `phpstan.neon` and `phpstan-algoritma-config.php` files in your project root directory. You can then edit them manually if you need to make any changes.
 
 The CS config will be configured to find your project files using composer autoload sources. Only `psr-0`, `psr-4` and `classmap` autoloads are supported.
 
 In a Magento project (a `bin/magento` file in the project root) the `generated/` directory is left out, because Magento writes it at runtime. If its `composer.json` has no `php` requirement, `rector.php` sets the PHP version explicitly to the one running composer, as `withPhpSets()` would stop without it.
 
-The installer will also add five scripts in your `composer.json`;
+The installer will also add these scripts in your `composer.json`;
 
 ```json
 "scripts": {
-    "cs-check": "php-cs-fixer fix --dry-run --diff --allow-risky yes",
-    "cs-fix": "php-cs-fixer fix --diff --allow-risky yes",
+    "cs-check": "php-cs-fixer fix --dry-run --diff",
+    "cs-fix": "php-cs-fixer fix --diff",
     "rector-check": "rector process --dry-run",
     "rector-fix": "rector process",
-    "phpstan": "phpstan analyze"
+    "phpstan": "phpstan analyze --memory-limit=-1"
 }
 ```
+
+Optional scripts, added only when the tool is detected:
+
+* `structarmed` (`structarmed analyse`) when [StructArmed](#structarmed-experimental) is installed;
+* `upgrade-toolkit-check` / `upgrade-toolkit-fix` in an OroCommerce project (`oro/commerce`), to be used with `oro/upgrade-toolkit`.
 
 ## Usage
 
@@ -62,6 +67,12 @@ To run static analisys check:
 
 ```
 $ composer phpstan
+```
+
+To check the architecture (needs [StructArmed](#structarmed-experimental)):
+
+```
+$ composer structarmed
 ```
 
 ## Configuration Generation
@@ -101,7 +112,7 @@ Options:
       --no-dev                   Do not include autoload-dev directories
 ```
 
-To regenerate the default `phpstan.neon` configuration:
+To regenerate the default `phpstan.neon` (and `phpstan-algoritma-config.php`) configuration:
 
 ```
 $ composer algoritma-phpstan-create-config
@@ -112,6 +123,22 @@ $ composer algoritma-phpstan-create-config --help
 
 Usage:
   algoritma-phpstan-create-config [options]
+
+Options:
+      --no-dev                   Do not include autoload-dev directories
+```
+
+To write the default `structarmed.php` configuration (PHP >= 8.2, see [StructArmed](#structarmed-experimental)):
+
+```
+$ composer algoritma-structarmed-create-config
+```
+
+```
+$ composer algoritma-structarmed-create-config --help
+
+Usage:
+  algoritma-structarmed-create-config [options]
 
 Options:
       --no-dev                   Do not include autoload-dev directories
@@ -129,7 +156,7 @@ $ composer algoritma-structarmed-create-config
 $ vendor/bin/structarmed analyse
 ```
 
-The installer does the same when StructArmed is already installed, and adds the `structarmed` script to your `composer.json`. The command writes `structarmed.php` with the preset of the platform it detects from the installed packages (an existing file is never overwritten):
+The installer does the same when StructArmed is already installed, and adds the `structarmed` script to your `composer.json`. The command writes `structarmed.php` with the preset of the platform it detects from the installed packages (an existing file is never overwritten; pass `--no-dev` to the command to leave out autoload-dev directories):
 
 | Platform | Preset | Detected from |
 |----------|--------|---------------|
@@ -173,6 +200,7 @@ This project relies on the following tools to enforce coding standards:
 *   [PHP-CS-Fixer](https://github.com/FriendsOfPHP/PHP-CS-Fixer)
 *   [Rector](https://github.com/rectorphp/rector)
 *   [PHPStan](https://github.com/phpstan/phpstan)
+*   [StructArmed](https://boundwize.github.io/structarmed/) (optional, experimental)
 
 ## Configuration
 
