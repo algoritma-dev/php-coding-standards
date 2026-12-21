@@ -100,7 +100,7 @@ final class OroCommercePreset extends AbstractPlatformPreset
             Component::byAttribute('Command', [AsCommand::class], $this->inBundle('Command')),
             Component::byAncestor('Installer', ['Oro\Bundle\MigrationBundle\Migration\Installation'], $this->inBundle('Migrations/Schema')),
             Component::byAncestor('Migration', ['Oro\Bundle\MigrationBundle\Migration\Migration'], $this->inBundle('Migrations/Schema')),
-            Component::byAncestor('Fixture', ['Doctrine\Common\DataFixtures\AbstractFixture'], $this->inBundle('Migrations/Data', 'Tests/Functional/DataFixtures')),
+            Component::byAncestor('Fixture', ['Doctrine\Common\DataFixtures\AbstractFixture'], $this->inBundle('Migrations/Data', 'Tests')),
             Component::byAncestor('Topic', ['Oro\Component\MessageQueue\Topic\AbstractTopic'], $this->inBundle('Async/Topic')),
             Component::byAncestor('Message processor', ['Oro\Component\MessageQueue\Consumption\MessageProcessorInterface'], $this->inBundle('Async')),
             Component::byAncestor('ACL voter', ['Oro\Bundle\SecurityBundle\Acl\Voter\AbstractEntityVoter'], $this->inBundle('Acl/Voter')),
