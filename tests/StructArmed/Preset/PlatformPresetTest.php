@@ -82,6 +82,15 @@ final class PlatformPresetTest extends TestCase
         self::assertContains('src/', $preset->resolvedSourcePaths());
     }
 
+    public function testWithoutDevPathsAreExplicitAndExcludeAutoloadDev(): void
+    {
+        $paths = $this->preset(includeDev: false)->resolvedSourcePaths();
+
+        self::assertNotNull($paths);
+        self::assertContains('src/', $paths);
+        self::assertNotContains('tests/', $paths);
+    }
+
     public function testNoExplicitPathsMeansComposerDiscovery(): void
     {
         self::assertNull($this->preset()->resolvedSourcePaths());
@@ -100,9 +109,9 @@ final class PlatformPresetTest extends TestCase
      * @param list<Component> $components
      * @param list<string> $sourcePaths
      */
-    private function preset(array $components = [], array $sourcePaths = []): DemoPreset
+    private function preset(array $components = [], array $sourcePaths = [], bool $includeDev = true): DemoPreset
     {
-        return new DemoPreset($components, $sourcePaths);
+        return new DemoPreset($components, $sourcePaths, $includeDev);
     }
 
     private function node(string $className): ClassNode

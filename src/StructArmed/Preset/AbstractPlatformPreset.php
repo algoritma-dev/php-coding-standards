@@ -22,10 +22,12 @@ abstract class AbstractPlatformPreset implements PresetInterface
     /**
      * @param list<Component> $components added to the platform ones; same name replaces the platform component
      * @param list<string> $sourcePaths analysed in addition to the platform and Composer autoload paths
+     * @param bool $includeDev false leaves the Composer autoload-dev paths out (the --no-dev option)
      */
     public function __construct(
         private readonly array $components = [],
         private readonly array $sourcePaths = [],
+        private readonly bool $includeDev = true,
     ) {}
 
     public static function ruleKey(string $platform, Component $component): string
@@ -100,7 +102,7 @@ abstract class AbstractPlatformPreset implements PresetInterface
     {
         $extra = [...$this->platformSourcePaths(), ...$this->sourcePaths];
 
-        if ($extra === []) {
+        if ($extra === [] && $this->includeDev) {
             return null;
         }
 
@@ -126,7 +128,7 @@ abstract class AbstractPlatformPreset implements PresetInterface
     private function composerPaths(): array
     {
         try {
-            return array_values((new AutoloadPathProvider())->getPaths());
+            return array_values((new AutoloadPathProvider(null, null, $this->includeDev))->getPaths());
         } catch (\RuntimeException) {
             return [];
         }
