@@ -148,6 +148,7 @@ final class OroCommercePresetTest extends TestCase
             [
                 [$b . 'Migrations\Data\ORM\LoadProducts', 'Doctrine\Common\DataFixtures\AbstractFixture'],
                 [$b . 'Migrations\Data\Demo\ORM\LoadProducts', 'Doctrine\Common\DataFixtures\AbstractFixture'],
+                [$b . 'Tests\Functional\DataFixtures\LoadProducts', 'Doctrine\Common\DataFixtures\AbstractFixture'],
             ]];
         yield 'topic' => [OroCommercePreset::TOPIC_MUST_RESIDE_IN_NAMESPACE,
             [$b . 'Misplaced\ReindexTopic', 'Oro\Component\MessageQueue\Topic\AbstractTopic'],
