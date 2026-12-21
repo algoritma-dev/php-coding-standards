@@ -61,6 +61,32 @@ final class PlatformPresetsTest extends TestCase
         self::assertNull($rule->evaluate($right));
     }
 
+    /**
+     * @param class-string<AbstractPlatformPreset> $preset
+     */
+    #[DataProvider('commonParentProvider')]
+    public function testCommonDirectParentsAreRecognised(string $preset, string $key, string $parent): void
+    {
+        $rule = Architecture::define()->withPreset(new $preset())->getRules()[$key];
+        self::assertInstanceOf(RuleInterface::class, $rule);
+
+        self::assertTrue($rule->appliesTo($this->node('Acme\Misplaced\Thing', $parent, [])), $parent);
+    }
+
+    /**
+     * @return \Generator<string, array{class-string, string, string}>
+     */
+    public static function commonParentProvider(): \Generator
+    {
+        yield 'magento action' => [MagentoPreset::class, MagentoPreset::CONTROLLER_MUST_RESIDE_IN_NAMESPACE, 'Magento\Framework\App\Action\Action'];
+        yield 'magento backend action' => [MagentoPreset::class, MagentoPreset::CONTROLLER_MUST_RESIDE_IN_NAMESPACE, 'Magento\Backend\App\Action'];
+        yield 'magento http get action' => [MagentoPreset::class, MagentoPreset::CONTROLLER_MUST_RESIDE_IN_NAMESPACE, 'Magento\Framework\App\Action\HttpGetActionInterface'];
+        yield 'magento template block' => [MagentoPreset::class, MagentoPreset::BLOCK_MUST_RESIDE_IN_NAMESPACE, 'Magento\Framework\View\Element\Template'];
+        yield 'magento extensible model' => [MagentoPreset::class, MagentoPreset::MODEL_MUST_RESIDE_IN_NAMESPACE, 'Magento\Framework\Model\AbstractExtensibleModel'];
+        yield 'laravel base controller' => [LaravelPreset::class, LaravelPreset::CONTROLLER_MUST_RESIDE_IN_NAMESPACE, 'App\Http\Controllers\Controller'];
+        yield 'laravel auth user' => [LaravelPreset::class, LaravelPreset::MODEL_MUST_RESIDE_IN_NAMESPACE, 'Illuminate\Foundation\Auth\User'];
+    }
+
     public function testMagentoScansAppCode(): void
     {
         $layers = Architecture::define()->withPreset(new MagentoPreset())->getLayers();

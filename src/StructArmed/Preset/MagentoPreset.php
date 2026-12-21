@@ -35,12 +35,12 @@ final class MagentoPreset extends AbstractPlatformPreset
     protected function platformComponents(): array
     {
         return [
-            Component::byAncestor('Controller', ['Magento\Framework\App\ActionInterface'], '/\\\Controller\\\/'),
-            Component::byAncestor('Block', ['Magento\Framework\View\Element\AbstractBlock'], '/\\\Block\\\/'),
+            Component::byAncestor('Controller', ['Magento\Framework\App\ActionInterface', 'Magento\Framework\App\Action\Action', 'Magento\Backend\App\Action', 'Magento\Framework\App\Action\HttpGetActionInterface', 'Magento\Framework\App\Action\HttpPostActionInterface'], '/\\\Controller\\\/'),
+            Component::byAncestor('Block', ['Magento\Framework\View\Element\AbstractBlock', 'Magento\Framework\View\Element\Template', 'Magento\Backend\Block\Template'], '/\\\Block\\\/'),
             Component::byAncestor('Observer', ['Magento\Framework\Event\ObserverInterface'], '/\\\Observer\\\/'),
             Component::byName('Plugin', '/Plugin$/', '/\\\Plugin\\\/'),
             Component::byAncestor('Setup patch', ['Magento\Framework\Setup\Patch\DataPatchInterface', 'Magento\Framework\Setup\Patch\SchemaPatchInterface'], '/\\\Setup\\\Patch\\\/'),
-            Component::byAncestor('Model', ['Magento\Framework\Model\AbstractModel'], '/\\\Model\\\/'),
+            Component::byAncestor('Model', ['Magento\Framework\Model\AbstractModel', 'Magento\Framework\Model\AbstractExtensibleModel'], '/\\\Model\\\/'),
             Component::byAncestor('Console command', [Command::class], '/\\\Console\\\/'),
         ];
     }

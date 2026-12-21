@@ -64,8 +64,16 @@ final class Component
         return strtolower($words);
     }
 
+    /**
+     * Only concrete classes are components: interfaces, traits, enums and abstract bases (shared contracts and
+     * base classes) may live anywhere.
+     */
     public function matches(ClassNode $classNode): bool
     {
+        if (! $classNode->isClass() || $classNode->isAbstract) {
+            return false;
+        }
+
         return match ($this->kind) {
             self::BY_NAME => $classNode->nameMatches($this->criteria[0], isFullName: true),
             self::BY_ANCESTOR => (new AncestorMatcher(...$this->criteria))->matches($classNode),

@@ -32,8 +32,8 @@ final class LaravelPreset extends AbstractPlatformPreset
     protected function platformComponents(): array
     {
         return [
-            Component::byAncestor('Controller', ['Illuminate\Routing\Controller'], '/\\\Http\\\Controllers\\\/'),
-            Component::byAncestor('Model', ['Illuminate\Database\Eloquent\Model'], '/\\\Models\\\/'),
+            Component::byAncestor('Controller', ['Illuminate\Routing\Controller', 'App\Http\Controllers\Controller'], '/\\\Http\\\Controllers\\\/'),
+            Component::byAncestor('Model', ['Illuminate\Database\Eloquent\Model', 'Illuminate\Foundation\Auth\User'], '/\\\Models\\\/'),
             Component::byName('Listener', '/Listener$/', '/\\\Listeners\\\/'),
             Component::byName('Policy', '/Policy$/', '/\\\Policies\\\/'),
             Component::byAncestor('Form request', ['Illuminate\Foundation\Http\FormRequest'], '/\\\Http\\\Requests\\\/'),

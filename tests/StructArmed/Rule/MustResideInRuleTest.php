@@ -72,6 +72,18 @@ final class MustResideInRuleTest extends TestCase
         self::assertFalse($rule->appliesTo($interface));
     }
 
+    public function testInterfaceTraitEnumAndAbstractClassAreNotComponents(): void
+    {
+        $byAncestor = new MustResideInRule(Component::byAncestor('Subscriber', ['Vendor\Base'], '/\\\Subscriber\\\/'));
+        $byName = new MustResideInRule(Component::byName('Listener', '/Listener$/', '/\\\Listeners\\\/'));
+
+        self::assertFalse($byAncestor->appliesTo($this->node('App\Contract\MySubscriber', extends: 'Vendor\Base', isInterface: true)));
+        self::assertFalse($byAncestor->appliesTo($this->node('App\Common\BaseSubscriber', extends: 'Vendor\Base', isAbstract: true)));
+        self::assertFalse($byName->appliesTo($this->node('App\Support\InteractsWithListener', isTrait: true)));
+        self::assertFalse($byName->appliesTo($this->node('App\Enums\EventListener', isEnum: true)));
+        self::assertTrue($byName->appliesTo($this->node('App\Misplaced\EventListener')));
+    }
+
     public function testClassInGlobalNamespaceIsFlagged(): void
     {
         $rule = new MustResideInRule(Component::byAncestor('Controller', ['Vendor\Base'], self::NAMESPACE_PATTERN));
@@ -83,7 +95,7 @@ final class MustResideInRuleTest extends TestCase
     /**
      * @param list<string> $attributes
      */
-    private function node(string $className, ?string $extends = null, array $attributes = [], bool $isInterface = false): ClassNode
+    private function node(string $className, ?string $extends = null, array $attributes = [], bool $isInterface = false, bool $isAbstract = false, bool $isTrait = false, bool $isEnum = false): ClassNode
     {
         return new ClassNode(
             className: $className,
@@ -91,10 +103,12 @@ final class MustResideInRuleTest extends TestCase
             line: 1,
             layer: null,
             extends: $extends,
-            isAbstract: false,
+            isAbstract: $isAbstract,
             isFinal: false,
             isInterface: $isInterface,
             isReadonly: false,
+            isTrait: $isTrait,
+            isEnum: $isEnum,
             attributes: $attributes,
         );
     }
